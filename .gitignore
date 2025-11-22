@@ -1,0 +1,56 @@
+# 忽略构建产物
+build/
+install/
+devel/
+logs/
+.bin/
+
+# 忽略IDE文件
+.vscode/
+.marscode
+.idea/
+*.swp
+*.swo
+*~
+
+# 忽略临时文件
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# 忽略备份文件
+*.bak
+*.backup
+*~
+
+# 忽略编译产物
+*.o
+*.so
+*.a
+*.exe
+*.dll
+
+# 忽略CMake临时文件
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# 忽略catkin构建文件
+.catkin_tools/
+.devel_isolated/
+.build_isolated/
+
+# 忽略Python缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 忽略Node.js依赖（如果后续添加）
+node_modules/
+package-lock.json
+
+# 忽略配置文件备份
+config/*.backup.yaml
+config/*.bak.yaml

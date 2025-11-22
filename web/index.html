@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROS Web控制器</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- 主菜单栏 -->
+        <nav class="navbar">
+            <div class="nav-brand">ROS Web控制器</div>
+            <button class="hamburger-btn" onclick="toggleMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-menu" id="nav-menu">
+                <button class="nav-btn active" onclick="showPage('control')">遥控控制</button>
+                <button class="nav-btn" onclick="showPage('monitor')">状态监控</button>
+                <button class="nav-btn" onclick="showPage('command')">指令控制</button>
+                <button class="nav-btn" onclick="showPage('other')">其他操作</button>
+            </div>
+            <div class="nav-status">
+                <span id="connection-status" class="status-indicator">连接中...</span>
+                <button class="config-btn" onclick="app.configureServerAddress()" title="配置服务器地址">⚙️</button>
+            </div>
+        </nav>
+
+        <!-- 遥控控制页面 -->
+        <div id="control-page" class="page active">
+            <div class="control-panel">
+                <h2>运动控制</h2>
+                <div class="control-grid">
+                    <!-- 全新科技风格方向控制布局 -->
+                    <div class="tech-direction-control">
+                        <div class="direction-cell"></div>
+                        <div class="direction-cell">
+                            <!-- 修改方向按钮的事件绑定 -->
+                            <button class="tech-btn control-btn forward" onmousedown="controller.handleButtonDown('forward', event)"
+                                onmouseup="controller.handleButtonUp('forward', event)" ontouchstart="controller.handleButtonDown('forward', event)"
+                                ontouchend="controller.handleButtonUp('forward', event)">
+                                <span class="btn-icon">↑</span>
+                            </button>
+                            </div>
+                        <div class="direction-cell"></div>
+                        
+                        <div class="direction-cell">
+                            <button class="tech-btn control-btn left" onmousedown="controller.handleButtonDown('left', event)"
+                                onmouseup="controller.handleButtonUp('left', event)" ontouchstart="controller.handleButtonDown('left', event)"
+                                ontouchend="controller.handleButtonUp('left', event)">
+                                <span class="btn-icon">←</span>
+                            </button>
+                        </div>
+                        <div class="direction-cell center-cell">
+                            <div class="center-dot"></div>
+                        </div>
+                        <div class="direction-cell">
+                            <button class="tech-btn control-btn right" onmousedown="controller.handleButtonDown('right', event)"
+                                onmouseup="controller.handleButtonUp('right', event)" ontouchstart="controller.handleButtonDown('right', event)"
+                                ontouchend="controller.handleButtonUp('right', event)">
+                                <span class="btn-icon">→</span>
+                            </button>
+                        </div>
+                        <div class="direction-cell"></div>
+                        <div class="direction-cell">
+                            <button class="tech-btn control-btn backward" onmousedown="controller.handleButtonDown('backward', event)"
+                                onmouseup="controller.handleButtonUp('backward', event)"
+                                ontouchstart="controller.handleButtonDown('backward', event)"
+                                ontouchend="controller.handleButtonUp('backward', event)">
+                                <span class="btn-icon">↓</span>
+                            </button>
+                        </div>
+                        <div class="direction-cell"></div>
+                    </div>
+                </div>
+                
+                <div class="speed-control">
+                    <h3>速度调节</h3>
+                    <div class="speed-control-grid">
+                        <div class="speed-slider">
+                            <label for="linear-speed">线速度:</label>
+                            <input type="range" id="linear-speed" min="0" max="100" value="50" oninput="updateSpeedDisplay()">
+                            <span id="linear-speed-value">50%</span>
+                        </div>
+                        <div class="speed-slider">
+                            <label for="angular-speed">角速度:</label>
+                            <input type="range" id="angular-speed" min="0" max="100" value="50" oninput="updateSpeedDisplay()">
+                            <span id="angular-speed-value">50%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="emergency-stop">
+                    <button class="tech-emergency" onclick="emergencyStop()">紧急停止</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 状态监控页面 -->
+        <div id="monitor-page" class="page">
+            <div class="monitor-panel">
+                <h2>状态监控</h2>
+                <div class="topic-selector">
+                    <label for="topic-select">选择话题:</label>
+                    <select id="topic-select" onchange="selectTopic()">
+                        <option value="">-- 请选择话题 --</option>
+                    </select>
+                    <button onclick="refreshTopics()">刷新话题</button>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="data-chart"></canvas>
+                </div>
+                
+                <div class="data-display">
+                    <div class="data-item">
+                        <span class="data-label">当前值:</span>
+                        <span id="current-value" class="data-value">--</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">最大值:</span>
+                        <span id="max-value" class="data-value">--</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">最小值:</span>
+                        <span id="min-value" class="data-value">--</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">平均值:</span>
+                        <span id="avg-value" class="data-value">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 指令控制页面 -->
+        <div id="command-page" class="page">
+            <div class="command-panel">
+                <h2>指令控制</h2>
+                <div class="command-input">
+                    <label for="command-text">ROS指令:</label>
+                    <textarea id="command-text" placeholder="输入ROS指令，如：rosservice call /start_navigation"></textarea>
+                    <button onclick="sendCommand()">发送指令</button>
+                </div>
+                
+                <div class="command-history">
+                    <h3>历史记录</h3>
+                    <div id="history-list" class="history-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 其他操作页面 -->
+        <div id="other-page" class="page">
+            <div class="other-panel">
+                <h2>其他操作</h2>
+                <div class="preset-buttons">
+                    <div class="preset-grid">
+                        <button class="tech-preset-btn" onclick="executePreset('button1')" id="preset-btn-1">
+                            <span class="btn-name">启动导航</span>
+                            <span class="btn-desc">启动机器人导航功能</span>
+                        </button>
+                        <button class="tech-preset-btn" onclick="executePreset('button2')" id="preset-btn-2">
+                            <span class="btn-name">关闭导航</span>
+                            <span class="btn-desc">关闭导航所有节点</span>
+                        </button>
+                        <button class="tech-preset-btn" onclick="executePreset('button3')" id="preset-btn-3">
+                            <span class="btn-name">停止运动</span>
+                            <span class="btn-desc">停止机器人所有运动</span>
+                        </button>
+                        <button class="tech-preset-btn" onclick="executePreset('button4')" id="preset-btn-4">
+                            <span class="btn-name">重置定位</span>
+                            <span class="btn-desc">重置机器人定位信息</span>
+                        </button>
+                        <button class="tech-preset-btn" onclick="executePreset('button5')" id="preset-btn-5">
+                            <span class="btn-name">开始建图</span>
+                            <span class="btn-desc">启动SLAM建图模式</span>
+                        </button>
+                        <button class="tech-preset-btn" onclick="executePreset('button6')" id="preset-btn-6">
+                            <span class="btn-name">保存地图</span>
+                            <span class="btn-desc">保存当前建图结果</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
